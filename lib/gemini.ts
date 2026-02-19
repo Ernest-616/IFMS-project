@@ -1,7 +1,17 @@
 
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+/**
+ * Helper to get the AI instance only when needed.
+ * This prevents the "API Key must be set" error on app startup.
+ */
+const getAi = () => {
+  const apiKey = process.env.API_KEY;
+  if (!apiKey) {
+    throw new Error("API_KEY_MISSING");
+  }
+  return new GoogleGenAI({ apiKey });
+};
 
 /**
  * Analyzes the collective state of institutional issues to provide strategic leadership insights.
@@ -21,6 +31,7 @@ export const analyzeInstitutionalHealth = async (issues: any[]) => {
   `;
 
   try {
+    const ai = getAi();
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
@@ -41,13 +52,14 @@ export const summarizeIssue = async (title: string, description: string) => {
     Full Details: ${description}`;
 
   try {
+    const ai = getAi();
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
     });
     return response.text;
   } catch (error) {
-    return "Summary unavailable. Please review full issue context.";
+    return "Summary unavailable. Please review full issue context manually.";
   }
 };
 
@@ -61,6 +73,7 @@ export const generateMeetingAgenda = async (title: string, context: string) => {
     Format: Return only the 3 bullet points, no intro text.`;
 
   try {
+    const ai = getAi();
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
