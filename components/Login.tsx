@@ -5,7 +5,7 @@ import {
   UserCheck, Eye, EyeOff, RefreshCcw, ArrowLeft,
   ShieldAlert, Fingerprint, Wrench, Sparkles,
   UserPlus, User, CheckCircle2, Loader2, Cpu,
-  Briefcase, Shield, Globe, Zap
+  Shield, Globe, Zap, ArrowRight
 } from 'lucide-react';
 import { User as UserType, UserRole } from '../types';
 import { hashPassword, generateToken } from '../lib/auth';
@@ -71,7 +71,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     setError('');
     
     const insight = await askPortalAI(
-      `Briefly describe the institutional responsibilities for a new ${role} in ${department}. Use professional, futuristic terminology. Under 30 words.`, 
+      `Briefly describe the institutional responsibilities for a new ${role} in ${department}. Professional tone, under 25 words.`, 
       { name, role, department }
     );
     
@@ -117,172 +117,147 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     }
   };
 
-  const handleSystemRepair = () => {
-    localStorage.clear();
-    window.location.reload();
-  };
-
   const bypassRoles = [
-    { label: 'Student', email: 'student@uni.edu', icon: GraduationCap, color: 'text-blue-400' },
-    { label: 'Lecturer', email: 'lecturer@uni.edu', icon: BookOpen, color: 'text-emerald-400' },
-    { label: 'HOD', email: 'hod@uni.edu', icon: Building2, color: 'text-amber-400' },
-    { label: 'Dean', email: 'dean@uni.edu', icon: UserCheck, color: 'text-indigo-400' },
-    { label: 'Admin', email: 'admin@uni.edu', icon: UserCog, color: 'text-slate-400' },
+    { label: 'Student', email: 'student@uni.edu', icon: GraduationCap, color: 'text-blue-600' },
+    { label: 'Lecturer', email: 'lecturer@uni.edu', icon: BookOpen, color: 'text-emerald-600' },
+    { label: 'HOD', email: 'hod@uni.edu', icon: Building2, color: 'text-amber-600' },
+    { label: 'Dean', email: 'dean@uni.edu', icon: UserCheck, color: 'text-indigo-600' },
+    { label: 'Admin', email: 'admin@uni.edu', icon: UserCog, color: 'text-slate-600' },
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 font-sans relative overflow-hidden selection:bg-indigo-500/30">
-      {/* Institutional Grid & Glow Layer */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none"></div>
-      <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-cyan-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 font-sans relative overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
+      {/* Background Decor */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
+      <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-100 rounded-full blur-[120px] pointer-events-none"></div>
       
-      <div className="w-full max-w-[500px] relative z-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-6 shadow-2xl shadow-indigo-500/20 ring-1 ring-white/10 group">
-            <ShieldCheck className="text-slate-950 group-hover:scale-110 transition-transform" size={32} />
+      <div className="w-full max-w-[460px] relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-white rounded-2xl mb-5 shadow-xl shadow-slate-200 border border-slate-100 group">
+            <ShieldCheck className="text-indigo-600 group-hover:scale-110 transition-transform" size={28} />
           </div>
-          <h1 className="text-4xl font-black text-white tracking-tighter leading-none mb-3">Institutional Portal</h1>
-          <div className="flex items-center justify-center space-x-3">
-            <div className="h-px w-8 bg-white/10"></div>
-            <p className="text-slate-500 text-[9px] uppercase tracking-[0.6em] font-black">Secure Node Access</p>
-            <div className="h-px w-8 bg-white/10"></div>
-          </div>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tighter leading-none mb-2">Institutional Portal</h1>
+          <p className="text-slate-500 text-[10px] uppercase tracking-[0.4em] font-bold">Secure Gateway Node</p>
         </div>
 
-        <div className="bg-white/5 backdrop-blur-3xl border border-white/10 p-1 rounded-[2.8rem] shadow-2xl">
-          <div className="bg-slate-900/60 p-8 sm:p-12 rounded-[2.5rem] flex flex-col min-h-[580px]">
+        <div className="bg-white rounded-[2.5rem] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.08)] border border-slate-100 overflow-hidden">
+          <div className="p-8 sm:p-12">
             
             {mode === 'login' && (
-              <div className="flex-1 flex flex-col justify-between animate-in fade-in duration-500">
-                <div className="space-y-10">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-xl font-black text-white tracking-tight">Identity Validation</h2>
-                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">Registry Challenge Active</p>
-                    </div>
-                    <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center border border-indigo-500/20">
-                      <Zap size={18} className="text-indigo-400" />
-                    </div>
+              <div className="animate-in fade-in duration-500">
+                <div className="mb-10 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-xl font-black text-slate-900 tracking-tight">Identity Access</h2>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Registry Challenge</p>
                   </div>
-
-                  <form onSubmit={handleLogin} className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Registry Identifier</label>
-                      <div className="relative group">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors" size={18} />
-                        <input
-                          type="email" required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="name@uni.edu"
-                          className="w-full pl-12 pr-4 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500/30 text-white transition-all placeholder:text-slate-700 font-medium"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex justify-between px-1">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Security Key</label>
-                        <button type="button" onClick={() => setMode('forgot')} className="text-[10px] font-black text-indigo-400 hover:text-indigo-300 transition-colors uppercase tracking-widest">Forgot?</button>
-                      </div>
-                      <div className="relative group">
-                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors" size={18} />
-                        <input
-                          type={showPassword ? 'text' : 'password'} required
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className="w-full pl-12 pr-12 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500/30 text-white transition-all placeholder:text-slate-700 font-medium"
-                        />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors">
-                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {error && (
-                      <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center space-x-3 animate-in slide-in-from-top-2">
-                        <ShieldAlert className="text-rose-500 shrink-0" size={18} />
-                        <p className="text-rose-400 text-[11px] font-bold tracking-tight">{error}</p>
-                      </div>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="group w-full py-5 bg-white text-slate-950 font-black rounded-2xl flex items-center justify-center space-x-3 transition-all active:scale-[0.98] disabled:opacity-50 text-[10px] uppercase tracking-[0.4em] shadow-2xl hover:shadow-white/5"
-                    >
-                      {loading ? <Loader2 className="animate-spin" size={18} /> : (
-                        <><span>Establish Session</span><ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
-                      )}
-                    </button>
-                  </form>
+                  <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center border border-indigo-100">
+                    <Zap size={18} className="text-indigo-600" />
+                  </div>
                 </div>
 
-                <div className="mt-12 pt-10 border-t border-white/5">
+                <form onSubmit={handleLogin} className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Work Identifier</label>
+                    <div className="relative group">
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors" size={18} />
+                      <input
+                        type="email" required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="name@uni.edu"
+                        className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 text-slate-900 transition-all font-medium placeholder:text-slate-300"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex justify-between px-1">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Security Key</label>
+                      <button type="button" onClick={() => setMode('forgot')} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 transition-colors uppercase tracking-widest">Forgot?</button>
+                    </div>
+                    <div className="relative group">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors" size={18} />
+                      <input
+                        type={showPassword ? 'text' : 'password'} required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full pl-12 pr-12 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 text-slate-900 transition-all font-medium placeholder:text-slate-300"
+                      />
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {error && (
+                    <div className="p-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-center space-x-3 animate-in slide-in-from-top-2">
+                      <ShieldAlert className="text-rose-500 shrink-0" size={18} />
+                      <p className="text-rose-600 text-[11px] font-bold tracking-tight">{error}</p>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="group w-full py-4.5 bg-indigo-600 text-white font-black rounded-2xl flex items-center justify-center space-x-3 transition-all active:scale-[0.98] disabled:opacity-50 text-[11px] uppercase tracking-[0.3em] shadow-lg shadow-indigo-200"
+                  >
+                    {loading ? <Loader2 className="animate-spin" size={18} /> : (
+                      <><span>Establish Session</span><ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
+                    )}
+                  </button>
+                </form>
+
+                <div className="mt-10 pt-8 border-t border-slate-100">
                   <button 
                     onClick={() => setMode('signup')}
-                    className="w-full py-4 bg-slate-800/30 text-indigo-300 font-black rounded-2xl text-[9px] uppercase tracking-[0.4em] border border-white/5 hover:bg-slate-800/50 transition-all flex items-center justify-center space-x-3 mb-6"
+                    className="w-full py-4 bg-slate-50 text-slate-600 font-bold rounded-2xl text-[10px] uppercase tracking-[0.2em] border border-slate-100 hover:bg-slate-100 transition-all flex items-center justify-center space-x-2"
                   >
-                    <UserPlus size={14} />
-                    <span>Identity Provisioning Request</span>
+                    <UserPlus size={16} />
+                    <span>Identity Provisioning</span>
                   </button>
-                  <div className="grid grid-cols-5 gap-3 px-2">
-                    {bypassRoles.map((role) => (
-                      <button
-                        key={role.label}
-                        type="button"
-                        onClick={() => { setEmail(role.email); setPassword('password123'); setError(''); }}
-                        className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-950/40 border border-white/5 hover:bg-white/5 hover:border-indigo-500/20 transition-all group"
-                        title={`Bypass: ${role.label}`}
-                      >
-                        <role.icon className={`${role.color} opacity-20 group-hover:opacity-100 group-hover:scale-110 transition-all`} size={16} />
-                      </button>
-                    ))}
-                  </div>
                 </div>
               </div>
             )}
 
             {mode === 'signup' && (
-              <div className="flex-1 flex flex-col animate-in slide-in-from-right-6 duration-500">
+              <div className="animate-in slide-in-from-right-4 duration-500">
                 <div className="flex items-center justify-between mb-8">
-                  <button onClick={() => { if(signupStep === 1) setMode('login'); else setSignupStep(1); }} className="p-3 bg-white/5 rounded-xl text-slate-400 hover:text-white transition-colors">
+                  <button onClick={() => { if(signupStep === 1) setMode('login'); else setSignupStep(1); }} className="p-2.5 bg-slate-50 rounded-xl text-slate-400 hover:text-slate-900 transition-colors">
                     <ArrowLeft size={18} />
                   </button>
                   <div className="text-right">
-                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Registry Sync • Phase {signupStep}</p>
-                    <h2 className="text-lg font-black text-white tracking-tight">Identity Creation</h2>
+                    <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Phase {signupStep} of 2</p>
+                    <h2 className="text-lg font-black text-slate-900 tracking-tight leading-none">Identity Provisioning</h2>
                   </div>
                 </div>
 
                 {signupStep === 1 ? (
-                  <div className="space-y-8 flex-1">
+                  <div className="space-y-8">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Identity Abstract</label>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Legal Full Name</label>
                       <input
                         type="text" required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Full Academic Name"
-                        className="w-full px-5 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/5 text-white transition-all font-medium placeholder:text-slate-700"
+                        placeholder="Dr. John Doe"
+                        className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 text-slate-900 transition-all font-medium"
                       />
                     </div>
 
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Assigned Branch</label>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Faculty Department</label>
                       <select 
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="w-full px-5 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/5 text-white transition-all appearance-none font-medium"
+                        className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 text-slate-900 transition-all appearance-none font-medium"
                       >
-                        {DEPARTMENTS.map(d => <option key={d} value={d} className="bg-slate-900">{d}</option>)}
+                        {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
                       </select>
                     </div>
 
                     <div className="space-y-4">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Institutional clearance</label>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Institutional Clearance</label>
                       <div className="grid grid-cols-2 gap-4">
                         {[
                           { r: UserRole.STUDENT, icon: GraduationCap, label: 'Student' },
@@ -292,10 +267,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                             key={item.r}
                             type="button"
                             onClick={() => setRole(item.r)}
-                            className={`flex flex-col items-center justify-center p-5 rounded-2xl border transition-all ${role === item.r ? 'bg-indigo-600 border-indigo-500 text-white shadow-lg' : 'bg-slate-950/40 border-white/5 text-slate-500 hover:border-white/10'}`}
+                            className={`flex flex-col items-center justify-center p-5 rounded-3xl border transition-all ${role === item.r ? 'bg-indigo-600 border-indigo-600 text-white shadow-xl shadow-indigo-100' : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'}`}
                           >
-                            <item.icon size={24} className="mb-2" />
-                            <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                            <item.icon size={22} className="mb-2" />
+                            <span className="text-[10px] font-bold uppercase tracking-widest">{item.label}</span>
                           </button>
                         ))}
                       </div>
@@ -305,49 +280,45 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                       type="button"
                       onClick={triggerAiOnboarding}
                       disabled={!name || loading}
-                      className="w-full mt-auto py-5 bg-indigo-600 text-white font-black rounded-2xl flex items-center justify-center space-x-3 transition-all active:scale-[0.98] text-[10px] uppercase tracking-[0.4em] shadow-xl"
+                      className="w-full py-4.5 bg-indigo-600 text-white font-black rounded-2xl flex items-center justify-center space-x-3 transition-all active:scale-[0.98] text-[11px] uppercase tracking-[0.3em] shadow-lg shadow-indigo-100"
                     >
-                      {loading ? <Loader2 className="animate-spin" size={18} /> : <><span>Sync Node Metadata</span><ChevronRight size={18} /></>}
+                      {loading ? <Loader2 className="animate-spin" size={18} /> : <><span>Analyze Clearance</span><ArrowRight size={18} /></>}
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSignup} className="space-y-8 flex-1">
-                    <div className="bg-indigo-600/10 border border-indigo-500/20 p-6 rounded-2xl relative overflow-hidden group">
-                      <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform"><Cpu size={100} /></div>
-                      <h4 className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2 flex items-center">
-                        <Sparkles size={14} className="mr-2 animate-pulse" /> AI Capability Abstract
+                  <form onSubmit={handleSignup} className="space-y-8 animate-in fade-in duration-500">
+                    <div className="bg-slate-50 border-l-4 border-indigo-600 p-6 rounded-2xl">
+                      <h4 className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-2 flex items-center">
+                        <Sparkles size={14} className="mr-2" /> Portal AI Directive
                       </h4>
-                      <p className="text-xs text-indigo-100 font-bold leading-relaxed italic opacity-80">
-                        "{aiInsight || 'Synthesizing institutional context...'}"
+                      <p className="text-xs text-slate-700 font-medium leading-relaxed italic">
+                        "{aiInsight || 'Parsing role requirements...'}"
                       </p>
                     </div>
 
                     <div className="space-y-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Public ID</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Official Identifier</label>
                         <input
                           type="email" required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="id@uni.edu"
-                          className="w-full px-5 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/5 text-white transition-all font-medium placeholder:text-slate-700"
+                          className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 text-slate-900 transition-all font-medium"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Master security key</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Master Access Key</label>
                         <div className="relative group">
-                          <Fingerprint className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors" size={18} />
+                          <Fingerprint className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors" size={18} />
                           <input
                             type={showPassword ? 'text' : 'password'} required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Min. 8 characters"
-                            className="w-full pl-12 pr-12 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/5 text-white transition-all font-medium placeholder:text-slate-700"
+                            placeholder="Min. 8 Chars"
+                            className="w-full pl-12 pr-12 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 text-slate-900 transition-all font-medium"
                           />
-                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors">
-                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                          </button>
                         </div>
                       </div>
                     </div>
@@ -355,10 +326,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                     <button
                       type="submit"
                       disabled={loading || password.length < 8}
-                      className="w-full mt-auto py-5 bg-white text-slate-950 font-black rounded-2xl flex items-center justify-center space-x-3 transition-all active:scale-[0.98] text-[10px] uppercase tracking-[0.4em] shadow-xl disabled:opacity-30"
+                      className="w-full py-4.5 bg-slate-900 text-white font-black rounded-2xl flex items-center justify-center space-x-3 transition-all active:scale-[0.98] text-[11px] uppercase tracking-[0.3em] shadow-xl disabled:opacity-20"
                     >
                       {loading ? <Loader2 className="animate-spin" size={18} /> : (
-                        <><span>Initialize Account</span><CheckCircle2 size={18} /></>
+                        <><span>Finalize Registry</span><CheckCircle2 size={18} /></>
                       )}
                     </button>
                   </form>
@@ -367,28 +338,28 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             )}
             
             {mode === 'forgot' && (
-              <div className="flex-1 flex flex-col animate-in fade-in duration-500">
+              <div className="animate-in fade-in duration-500">
                 <div className="flex items-center justify-between mb-10">
-                  <button onClick={() => setMode('login')} className="p-3 bg-white/5 rounded-xl text-slate-400 hover:text-white transition-colors">
+                  <button onClick={() => setMode('login')} className="p-2.5 bg-slate-50 rounded-xl text-slate-400 hover:text-slate-900 transition-colors">
                     <ArrowLeft size={18} />
                   </button>
-                  <h2 className="text-xl font-black text-white tracking-tight">Credential Recovery</h2>
+                  <h2 className="text-xl font-black text-slate-900 tracking-tight">Access Recovery</h2>
                 </div>
-                <div className="space-y-8 flex-1">
-                  <p className="text-sm text-slate-400 leading-relaxed font-medium">Enter your identifier to dispatch a secure recovery token to your registered communication endpoint.</p>
+                <div className="space-y-8">
+                  <p className="text-xs text-slate-500 leading-relaxed font-medium">Verify your registered identifier to receive an encrypted recovery node. No manual intervention required.</p>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-1">Registry Identifier</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-1">Registry Email</label>
                     <input
                       type="email" required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@uni.edu"
-                      className="w-full px-5 py-4 bg-slate-950/40 border border-white/5 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/5 text-white transition-all"
+                      className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-600/5 focus:border-indigo-600 transition-all"
                     />
                   </div>
                   <button 
                     onClick={() => setMode('reset-sent')}
-                    className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl text-[10px] uppercase tracking-[0.4em] shadow-xl hover:bg-indigo-700 transition-all"
+                    className="w-full py-4.5 bg-indigo-600 text-white font-black rounded-2xl text-[11px] uppercase tracking-[0.3em] shadow-lg shadow-indigo-100"
                   >
                     Authorize Recovery
                   </button>
@@ -397,32 +368,49 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             )}
 
             {mode === 'reset-sent' && (
-              <div className="flex-1 flex flex-col items-center justify-center text-center space-y-8 animate-in zoom-in duration-500">
-                <div className="w-20 h-20 bg-emerald-500/10 border border-emerald-500/20 rounded-3xl flex items-center justify-center text-emerald-500 shadow-2xl shadow-emerald-500/10">
+              <div className="flex flex-col items-center justify-center text-center space-y-8 animate-in zoom-in duration-500 py-6">
+                <div className="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center text-emerald-600 border border-emerald-100">
                   <ShieldCheck size={40} />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-black text-white tracking-tight">Packet Dispatched</h3>
-                  <p className="text-slate-400 text-sm mt-3 leading-relaxed font-medium px-4">Standard recovery protocols initiated. Please inspect your institutional communication channel.</p>
+                  <h3 className="text-2xl font-black text-slate-900 tracking-tight">Packet Dispatched</h3>
+                  <p className="text-slate-500 text-xs mt-3 leading-relaxed font-medium px-4">Registry recovery protocol initiated. Please inspect your institutional terminal for next steps.</p>
                 </div>
-                <button onClick={() => setMode('login')} className="px-8 py-3 bg-white/5 text-indigo-400 font-black rounded-xl text-[10px] uppercase tracking-widest hover:bg-white/10 transition-all">Return to Terminal</button>
+                <button onClick={() => setMode('login')} className="px-10 py-3.5 bg-slate-50 text-indigo-600 font-bold rounded-2xl text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">Return to Terminal</button>
               </div>
             )}
 
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center space-y-4">
+        {/* Quick Access Presets (Professional Style) */}
+        <div className="mt-8">
+          <p className="text-center text-[9px] font-bold text-slate-400 uppercase tracking-[0.4em] mb-4">Institutional Presets</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {bypassRoles.map((role) => (
+              <button
+                key={role.label}
+                onClick={() => { setEmail(role.email); setPassword('password123'); setError(''); }}
+                className="flex items-center space-x-2 px-3 py-2 bg-white rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all group"
+              >
+                <role.icon className={`${role.color} opacity-70 group-hover:opacity-100 transition-opacity`} size={14} />
+                <span className="text-[9px] font-black text-slate-600 uppercase tracking-tighter">{role.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 text-center flex flex-col items-center space-y-4">
           <button 
-            onClick={handleSystemRepair}
-            className="text-[8px] font-black uppercase tracking-[0.5em] text-slate-700 hover:text-slate-400 transition-colors inline-flex items-center space-x-2"
+            onClick={() => { localStorage.clear(); window.location.reload(); }}
+            className="text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 hover:text-slate-600 transition-colors inline-flex items-center space-x-2"
           >
             <Wrench size={12} />
-            <span>Registry Node Repair</span>
+            <span>Registry Diagnostics</span>
           </button>
-          <div className="flex items-center space-x-2 text-slate-800 opacity-40">
+          <div className="flex items-center space-x-2 text-slate-300">
              <Globe size={10} />
-             <p className="text-[8px] font-bold uppercase tracking-widest">Global Endpoint Hub 1.2.0 • Encryption Level: AES-256</p>
+             <p className="text-[8px] font-bold uppercase tracking-widest">Global Node Hub 1.4 • Encrypted Tunnel</p>
           </div>
         </div>
       </div>
