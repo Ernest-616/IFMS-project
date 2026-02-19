@@ -1,0 +1,7 @@
+{
+  "name": "Intelligent Faculty Management and Student Engagement System",
+  "description": "A production-grade institutional portal featuring AI-driven issue tracking, automated agenda generation, and multi-role administrative workflows.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
