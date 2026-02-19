@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-// Changed from react-router-dom to react-router for unified package compatibility
-import { Outlet, Link, useLocation, useNavigate } from 'react-router';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, MessageSquare, Calendar, Users, 
   Settings as SettingsIcon, LogOut, Bell, Menu, X,
@@ -176,7 +175,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ user, onLogout }) => 
             <div className="absolute inset-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-6 text-center">
               <div className="max-w-xs animate-in zoom-in duration-300">
                 <ShieldAlert size={40} className="text-rose-500 mx-auto mb-6" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Access Restriced</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Access Restricted</h3>
                 <p className="text-slate-500 text-xs font-medium mb-6">Insufficient clearance for this administrative node.</p>
                 <button onClick={() => navigate('/')} className="px-6 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold uppercase tracking-widest rounded-lg transition-all">Go Home</button>
               </div>

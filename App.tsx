@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-// Changed from react-router-dom to react-router for unified package compatibility
-import { HashRouter, Routes, Route, Navigate } from 'react-router';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Login';
 import DashboardLayout from './components/DashboardLayout';
 import Overview from './pages/Overview';
@@ -15,19 +14,16 @@ import { User, UserRole } from './types';
 import { validateSession, terminateSession } from './lib/auth';
 import { MOCK_USERS } from './constants';
 
-const SYSTEM_VERSION = '2.7.0'; // Updated for Audit System integration
+const SYSTEM_VERSION = '2.7.0';
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // CRITICAL: HARD RESET MIGRATION
     const currentVersion = localStorage.getItem('intel_faculty_version');
     
     if (currentVersion !== SYSTEM_VERSION) {
-      console.warn(`Auth System: Node Migration Initiated (${currentVersion || 'Legacy'} -> ${SYSTEM_VERSION})`);
-      
       const theme = localStorage.getItem('intel_faculty_theme');
       localStorage.clear();
       
@@ -74,7 +70,6 @@ const App: React.FC = () => {
 
   return (
     <HashRouter>
-      {/* Global AI Assistant - Persistent across all authenticated routes */}
       {user && <PortalAI user={user} />}
       
       <Routes>
