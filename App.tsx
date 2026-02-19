@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+// Changed from react-router-dom to react-router for unified package compatibility
+import { HashRouter, Routes, Route, Navigate } from 'react-router';
 import Login from './components/Login';
 import DashboardLayout from './components/DashboardLayout';
 import Overview from './pages/Overview';
@@ -9,11 +10,12 @@ import Appointments from './pages/Appointments';
 import UserManagement from './pages/UserManagement';
 import Settings from './pages/Settings';
 import DocumentVault from './pages/DocumentVault';
+import PortalAI from './components/PortalAI';
 import { User, UserRole } from './types';
 import { validateSession, terminateSession } from './lib/auth';
 import { MOCK_USERS } from './constants';
 
-const SYSTEM_VERSION = '2.4.0'; // Hard reset trigger for new modules
+const SYSTEM_VERSION = '2.6.0'; // Updated for AI-Signup integration
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -24,7 +26,7 @@ const App: React.FC = () => {
     const currentVersion = localStorage.getItem('intel_faculty_version');
     
     if (currentVersion !== SYSTEM_VERSION) {
-      console.warn(`Auth System: Force Reset Initiated (${currentVersion || 'Legacy'} -> ${SYSTEM_VERSION})`);
+      console.warn(`Auth System: Node Migration Initiated (${currentVersion || 'Legacy'} -> ${SYSTEM_VERSION})`);
       
       const theme = localStorage.getItem('intel_faculty_theme');
       localStorage.clear();
@@ -64,7 +66,7 @@ const App: React.FC = () => {
               <div className="w-2 h-2 bg-indigo-600 rounded-full animate-ping"></div>
             </div>
           </div>
-          <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] animate-pulse">Syncing Registry Nodes</p>
+          <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] animate-pulse">Establishing Secure Node</p>
         </div>
       </div>
     );
@@ -72,6 +74,9 @@ const App: React.FC = () => {
 
   return (
     <HashRouter>
+      {/* Global AI Assistant - Persistent across all authenticated routes */}
+      {user && <PortalAI user={user} />}
+      
       <Routes>
         <Route 
           path="/login" 

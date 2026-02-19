@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+// Changed from react-router-dom to react-router for unified package compatibility
+import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { 
   LayoutDashboard, MessageSquare, Calendar, Users, 
   Settings as SettingsIcon, LogOut, Bell, Menu, X,
@@ -8,7 +9,6 @@ import {
   Database
 } from 'lucide-react';
 import { User, UserRole } from '../types';
-import PortalAI from './PortalAI';
 
 interface DashboardLayoutProps {
   user: User;
@@ -188,7 +188,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ user, onLogout }) => 
           </div>
         </main>
       </div>
-      <PortalAI user={user} />
     </div>
   );
 };
