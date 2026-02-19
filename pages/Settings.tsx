@@ -1,7 +1,5 @@
-
 import React, { useState } from 'react';
-// Added BookOpen to the lucide-react imports
-import { User as UserIcon, Bell, Shield, Lock, Globe, Save, Check, RefreshCw, BadgeCheck, Fingerprint, Mail, Building, Zap, Monitor, ShieldCheck, Activity, BookOpen } from 'lucide-react';
+import { User as UserIcon, Bell, Shield, Lock, Globe, Save, Check, RefreshCw, BadgeCheck, Fingerprint, Mail, Building, Zap, Monitor, ShieldCheck, Activity, BookOpen, UserCircle } from 'lucide-react';
 import { User } from '../types';
 
 interface SettingsProps {
@@ -14,7 +12,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
     email: user.email,
     notifs: true,
     reminders: true,
-    bio: "Institutional professional and academic node contributor."
+    bio: "Dedicated institutional contributor and academic node participant."
   });
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -23,7 +21,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
     setLoading(true);
     const updatedUser = { ...user, name: formData.name, email: formData.email };
     
-    // Update both individual user and directory
+    // Update both individual session user and global directory
     localStorage.setItem('intel_faculty_user', JSON.stringify(updatedUser));
     
     const registryStr = localStorage.getItem('intel_faculty_directory');
@@ -37,7 +35,6 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
       setLoading(false);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-      // Force a soft refresh of components that rely on user data would ideally happen via a global state or parent update
     }, 800);
   };
 
@@ -49,8 +46,8 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
             <Monitor size={12} className="text-indigo-500" />
             <span>Identity Workspace</span>
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Node Management</h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-medium">Configure your institutional profile and secure endpoint credentials.</p>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Profile & Security</h1>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-medium">Manage your institutional identity and secure access endpoints.</p>
         </div>
       </div>
 
@@ -74,15 +71,15 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
             
             <div className="w-full space-y-5">
               <div className="flex items-center justify-between">
-                <span className="text-slate-400 font-black uppercase tracking-widest text-[9px]">Branch</span>
+                <span className="text-slate-400 font-black uppercase tracking-widest text-[9px]">Department</span>
                 <span className="text-slate-700 dark:text-slate-300 font-bold text-xs">{user.department}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400 font-black uppercase tracking-widest text-[9px]">Node ID</span>
+                <span className="text-slate-400 font-black uppercase tracking-widest text-[9px]">Node Access</span>
                 <span className="text-slate-700 dark:text-slate-300 font-bold text-xs tabular-nums">#{user.id.toUpperCase()}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400 font-black uppercase tracking-widest text-[9px]">Session Status</span>
+                <span className="text-slate-400 font-black uppercase tracking-widest text-[9px]">Identity Auth</span>
                 <span className="text-emerald-500 font-black uppercase tracking-widest text-[9px] flex items-center">
                   <Activity size={10} className="mr-2" /> VERIFIED
                 </span>
@@ -90,17 +87,17 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
             </div>
             
             <button className="w-full py-4 mt-10 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-slate-200 dark:shadow-none transition-all active:scale-95">
-              Sync Biometrics
+              Re-Sync Identity
             </button>
           </div>
           
           <div className="bg-indigo-600 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden group">
             <div className="relative z-10">
-              <h3 className="text-lg font-black mb-4 flex items-center"><ShieldCheck size={20} className="mr-3 text-indigo-200" /> Institutional Clearance</h3>
-              <p className="text-xs text-indigo-100 leading-relaxed font-medium mb-6">Your identity node has Level 4 clearance for departmental registries and strategic directives.</p>
+              <h3 className="text-lg font-black mb-4 flex items-center"><ShieldCheck size={20} className="mr-3 text-indigo-200" /> Clearance Level</h3>
+              <p className="text-xs text-indigo-100 leading-relaxed font-medium mb-6">Your current identity node is authorized for full departmental data flow and strategic reporting.</p>
               <div className="flex items-center space-x-2 text-[10px] font-black uppercase tracking-widest text-indigo-200">
                  <Fingerprint size={14} className="animate-pulse" />
-                 <span>Last verified: 12h ago</span>
+                 <span>Last Auth Sync: 4h ago</span>
               </div>
             </div>
             <Zap className="absolute -bottom-10 -right-10 w-40 h-40 text-white/5 -rotate-12 group-hover:scale-110 transition-transform duration-700" />
@@ -110,7 +107,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
         <div className="lg:col-span-8 space-y-8">
           <div className="bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
             <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between">
-              <h4 className="font-black text-slate-400 uppercase tracking-[0.3em] text-[10px]">Registry Profile Details</h4>
+              <h4 className="font-black text-slate-400 uppercase tracking-[0.3em] text-[10px]">Registry Metadata</h4>
               <Shield size={16} className="text-slate-300" />
             </div>
             
@@ -118,7 +115,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center">
-                    <UserIcon size={12} className="mr-2" /> Formal Identity
+                    <UserIcon size={12} className="mr-2" /> Display Identity
                   </label>
                   <input 
                     type="text" 
@@ -129,7 +126,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center">
-                    <Mail size={12} className="mr-2" /> Registry Endpoint
+                    <Mail size={12} className="mr-2" /> Auth Endpoint
                   </label>
                   <input 
                     type="email" 
@@ -154,7 +151,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
 
               <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-8">
                 <h4 className="font-black text-slate-400 uppercase tracking-[0.3em] text-[10px] flex items-center">
-                   <Bell size={16} className="mr-3 text-amber-500" /> Interface Protocols
+                   <Bell size={16} className="mr-3 text-amber-500" /> Interface Preferences
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div 
@@ -163,7 +160,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                   >
                     <div>
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Broadcast Node</p>
-                      <p className="text-[10px] text-slate-500 font-medium mt-1">Accept institutional directives.</p>
+                      <p className="text-[10px] text-slate-500 font-medium mt-1">Accept system-wide directives.</p>
                     </div>
                     <div className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.notifs ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
                        <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.notifs ? 'translate-x-6' : 'translate-x-0'}`}></div>
@@ -174,8 +171,8 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                     className="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-800/30 rounded-[2rem] border border-slate-100 dark:border-slate-800 cursor-pointer group transition-all hover:bg-white dark:hover:bg-slate-800 shadow-sm"
                   >
                     <div>
-                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Temporal Sync</p>
-                      <p className="text-[10px] text-slate-500 font-medium mt-1">Enable consultation reminders.</p>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Task Sync</p>
+                      <p className="text-[10px] text-slate-500 font-medium mt-1">Enable calendar automation.</p>
                     </div>
                     <div className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.reminders ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
                        <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.reminders ? 'translate-x-6' : 'translate-x-0'}`}></div>
