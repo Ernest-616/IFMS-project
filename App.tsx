@@ -8,11 +8,12 @@ import IssueCenter from './pages/IssueCenter';
 import Appointments from './pages/Appointments';
 import UserManagement from './pages/UserManagement';
 import Settings from './pages/Settings';
+import DocumentVault from './pages/DocumentVault';
 import { User, UserRole } from './types';
 import { validateSession, terminateSession } from './lib/auth';
 import { MOCK_USERS } from './constants';
 
-const SYSTEM_VERSION = '2.3.0'; // Hard reset trigger
+const SYSTEM_VERSION = '2.4.0'; // Hard reset trigger for new modules
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -25,20 +26,17 @@ const App: React.FC = () => {
     if (currentVersion !== SYSTEM_VERSION) {
       console.warn(`Auth System: Force Reset Initiated (${currentVersion || 'Legacy'} -> ${SYSTEM_VERSION})`);
       
-      // Perform a total purge to ensure hashing compatibility
-      const theme = localStorage.getItem('intel_faculty_theme'); // Preserve UI preference
+      const theme = localStorage.getItem('intel_faculty_theme');
       localStorage.clear();
       
       if (theme) localStorage.setItem('intel_faculty_theme', theme);
       localStorage.setItem('intel_faculty_directory', JSON.stringify(MOCK_USERS));
       localStorage.setItem('intel_faculty_version', SYSTEM_VERSION);
       
-      // Force a slight delay to ensure storage writes complete
       setTimeout(() => setLoading(false), 500);
       return;
     }
 
-    // Standard Session Check
     const authenticatedUser = validateSession();
     if (authenticatedUser) {
       setUser(authenticatedUser);
@@ -66,7 +64,7 @@ const App: React.FC = () => {
               <div className="w-2 h-2 bg-indigo-600 rounded-full animate-ping"></div>
             </div>
           </div>
-          <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] animate-pulse">Rebuilding Secure Node</p>
+          <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] animate-pulse">Syncing Registry Nodes</p>
         </div>
       </div>
     );
@@ -86,6 +84,7 @@ const App: React.FC = () => {
         >
           <Route index element={<Overview user={user!} />} />
           <Route path="issues" element={<IssueCenter user={user!} />} />
+          <Route path="vault" element={<DocumentVault user={user!} />} />
           <Route path="appointments" element={<Appointments user={user!} />} />
           <Route 
             path="users" 

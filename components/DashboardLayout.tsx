@@ -4,9 +4,11 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, MessageSquare, Calendar, Users, 
   Settings as SettingsIcon, LogOut, Bell, Menu, X,
-  ShieldCheck, Lock, ShieldAlert, Sun, Moon, Search
+  ShieldCheck, Lock, ShieldAlert, Sun, Moon, Search,
+  Database
 } from 'lucide-react';
 import { User, UserRole } from '../types';
+import PortalAI from './PortalAI';
 
 interface DashboardLayoutProps {
   user: User;
@@ -34,6 +36,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ user, onLogout }) => 
   const navItems: NavItemConfig[] = useMemo(() => [
     { label: 'Workstation', path: '/', icon: LayoutDashboard, requiredRoles: Object.values(UserRole) },
     { label: 'Resolutions', path: '/issues', icon: MessageSquare, requiredRoles: Object.values(UserRole) },
+    { label: 'Digital Vault', path: '/vault', icon: Database, requiredRoles: Object.values(UserRole) },
     { label: 'Schedule', path: '/appointments', icon: Calendar, requiredRoles: Object.values(UserRole) },
     { label: 'Directory', path: '/users', icon: Users, requiredRoles: [UserRole.ADMIN, UserRole.DEAN] },
     { label: 'Settings', path: '/settings', icon: SettingsIcon, requiredRoles: Object.values(UserRole) },
@@ -185,6 +188,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ user, onLogout }) => 
           </div>
         </main>
       </div>
+      <PortalAI user={user} />
     </div>
   );
 };

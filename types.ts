@@ -79,3 +79,14 @@ export interface Notice {
   category: 'URGENT' | 'ACADEMIC' | 'GENERAL';
   timestamp: string;
 }
+
+export interface AcademicDocument {
+  id: string;
+  name: string;
+  type: 'PDF' | 'DOCX' | 'IMAGE';
+  category: 'TRANSCRIPT' | 'CERTIFICATE' | 'RESEARCH' | 'ASSIGNMENT';
+  uploadedAt: string;
+  ownerId: string;
+  size: string;
+  summary?: string;
+}

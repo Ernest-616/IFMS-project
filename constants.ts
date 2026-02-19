@@ -1,4 +1,6 @@
 
+import { AcademicDocument } from './types';
+
 export const DEPARTMENTS = [
   "Computer Science",
   "Electrical Engineering",
@@ -43,19 +45,28 @@ export const INITIAL_ISSUES = [
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     comments: []
+  }
+];
+
+export const INITIAL_DOCUMENTS: AcademicDocument[] = [
+  {
+    id: 'doc1',
+    name: 'Academic Transcript 2024.pdf',
+    type: 'PDF',
+    category: 'TRANSCRIPT',
+    uploadedAt: new Date(Date.now() - 86400000 * 30).toISOString(),
+    ownerId: '1',
+    size: '1.2 MB',
+    summary: 'Comprehensive record of academic performance for the 2023-2024 session, showing a CGPA of 3.82.'
   },
   {
-    id: '2',
-    studentId: '102',
-    studentName: 'Emma Watson',
-    title: 'Missing Grade for CS101 Lab',
-    description: 'Lab 4 grade is not reflecting on the portal.',
-    category: 'Academic Grading',
-    priority: 'MEDIUM',
-    status: 'SUBMITTED',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    comments: []
+    id: 'doc2',
+    name: 'Neural Networks Research.docx',
+    type: 'DOCX',
+    category: 'RESEARCH',
+    uploadedAt: new Date().toISOString(),
+    ownerId: '1',
+    size: '4.5 MB'
   }
 ];
 
@@ -83,14 +94,5 @@ export const INITIAL_NOTICES = [
     content: 'All faculty members are required to submit final examination drafts via the secure node by Friday.',
     category: 'URGENT',
     timestamp: new Date().toISOString()
-  },
-  {
-    id: 'n2',
-    authorId: '3',
-    authorName: 'Prof. Richard Roe',
-    title: 'Research Grant Applications Open',
-    content: 'The departmental board is now accepting applications for the 2025 AI Research Fellowship.',
-    category: 'ACADEMIC',
-    timestamp: new Date(Date.now() - 86400000).toISOString()
   }
 ];
