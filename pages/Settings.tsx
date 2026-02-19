@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
-import { User as UserIcon, Bell, Shield, Lock, Globe, Save, Check, RefreshCw } from 'lucide-react';
+/* Added Zap to the imported icons */
+import { User as UserIcon, Bell, Shield, Lock, Globe, Save, Check, RefreshCw, BadgeCheck, Fingerprint, Mail, Building, Zap } from 'lucide-react';
 import { User } from '../types';
 
 interface SettingsProps {
@@ -12,7 +13,8 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
     name: user.name,
     email: user.email,
     notifs: true,
-    reminders: true
+    reminders: true,
+    bio: "Institutional professional and academic node contributor."
   });
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
     // 1. Update session mirror
     localStorage.setItem('intel_faculty_user', JSON.stringify(updatedUser));
     
-    // 2. Update global registry to ensure persistence across reloads
+    // 2. Update global registry
     const registryStr = localStorage.getItem('intel_faculty_directory');
     if (registryStr) {
       const registry = JSON.parse(registryStr);
@@ -40,108 +42,141 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
   };
 
   return (
-    <div className="max-w-4xl space-y-8 animate-in fade-in duration-500 transition-colors duration-300">
-      <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Node Configuration</h1>
-        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage institutional profile and identity security</p>
+    <div className="max-w-5xl space-y-8 animate-in fade-in duration-500 pb-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Identity Management</h1>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Configure your institutional profile and secure endpoint credentials.</p>
+        </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
-          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-8">
-            <div className="relative">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-4 space-y-8">
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 p-8 shadow-sm flex flex-col items-center text-center">
+            <div className="relative group">
               <img 
-                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}&size=100`} 
-                className="w-24 h-24 rounded-3xl border-4 border-white dark:border-slate-950 shadow-xl bg-slate-100 dark:bg-slate-800"
-                alt="Avatar" 
+                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}&size=120`} 
+                className="w-32 h-32 rounded-[2.5rem] border-4 border-white dark:border-slate-800 shadow-2xl bg-slate-100 dark:bg-slate-800 transition-transform group-hover:scale-105 duration-500"
+                alt="Profile" 
               />
-              <div className="absolute -bottom-2 -right-2 p-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl shadow-lg cursor-pointer hover:scale-110 transition-transform">
-                <UserIcon size={14} />
+              <div className="absolute -bottom-2 -right-2 p-3 bg-indigo-600 text-white rounded-2xl shadow-xl border-4 border-white dark:border-slate-900">
+                <BadgeCheck size={18} />
               </div>
             </div>
-            <div className="text-center sm:text-left">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{user.name}</h3>
-              <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest mt-1.5">{user.role.replace(/_/g, ' ')} • {user.department}</p>
-              <div className="mt-5 flex flex-wrap justify-center sm:justify-start gap-3">
-                <button className="px-5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-300 font-bold text-[10px] uppercase tracking-widest rounded-xl transition-all">
-                  Rotate Avatar
-                </button>
-                <button className="px-5 py-2.5 bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-600 font-bold text-[10px] uppercase tracking-widest rounded-xl cursor-not-allowed border border-transparent dark:border-slate-800">
-                  Registry Verified
-                </button>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight mt-8">{user.name}</h3>
+            <p className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mt-2">{user.role.replace(/_/g, ' ')}</p>
+            <div className="w-full h-px bg-slate-100 dark:bg-slate-800 my-8"></div>
+            <div className="w-full space-y-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-400 font-bold uppercase tracking-widest text-[9px]">Department</span>
+                <span className="text-slate-700 dark:text-slate-300 font-bold">{user.department}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-400 font-bold uppercase tracking-widest text-[9px]">Node ID</span>
+                <span className="text-slate-700 dark:text-slate-300 font-bold tabular-nums">#{user.id.toUpperCase()}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-400 font-bold uppercase tracking-widest text-[9px]">Status</span>
+                <span className="text-emerald-500 font-black uppercase tracking-widest text-[9px]">Verified</span>
               </div>
             </div>
+            <button className="w-full py-4 mt-8 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-slate-100 dark:border-slate-700 hover:bg-slate-100 transition-all">
+              Change Credentials
+            </button>
+          </div>
+          
+          <div className="bg-indigo-600 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden">
+            <h3 className="text-lg font-black mb-4 flex items-center"><Shield size={20} className="mr-3 text-indigo-200" /> Clearance Level</h3>
+            <p className="text-xs text-indigo-100 leading-relaxed font-medium mb-6">Your current identity node has Level 4 clearance for departmental registries and strategic directives.</p>
+            <div className="flex items-center space-x-2 text-[10px] font-black uppercase tracking-widest text-indigo-200">
+               <Fingerprint size={14} />
+               <span>Last biometric sync: 12h ago</span>
+            </div>
+            <Zap className="absolute -bottom-10 -right-10 w-32 h-32 text-white/5 -rotate-12" />
           </div>
         </div>
 
-        <div className="p-8 space-y-10">
-          <section className="space-y-6">
-            <div className="flex items-center space-x-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-              <Globe className="text-indigo-500" size={16} />
-              <h4 className="font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] text-[10px]">Registry Metadata</h4>
+        <div className="lg:col-span-8 space-y-8">
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+              <h4 className="font-black text-slate-400 uppercase tracking-[0.2em] text-[10px]">Registry Profile</h4>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest ml-1">Identity Display Name</label>
-                <input 
-                  type="text" 
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-4 focus:ring-slate-900/5 text-sm dark:text-white transition-all" 
+            <div className="p-10 space-y-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center">
+                    <UserIcon size={12} className="mr-2" /> Display Identity
+                  </label>
+                  <input 
+                    type="text" 
+                    value={formData.name}
+                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/5 text-sm font-bold dark:text-white transition-all" 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center">
+                    <Mail size={12} className="mr-2" /> Primary Endpoint
+                  </label>
+                  <input 
+                    type="email" 
+                    value={formData.email}
+                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/5 text-sm font-bold dark:text-white transition-all" 
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Institutional Bio</label>
+                <textarea 
+                  rows={3}
+                  value={formData.bio}
+                  onChange={(e) => setFormData({...formData, bio: e.target.value})}
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/5 text-sm font-bold dark:text-white transition-all resize-none"
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest ml-1">Communication Endpoint</label>
-                <input 
-                  type="email" 
-                  value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-4 focus:ring-slate-900/5 text-sm dark:text-white transition-all" 
-                />
+
+              <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-8">
+                <h4 className="font-black text-slate-400 uppercase tracking-[0.2em] text-[10px] flex items-center">
+                   <Bell size={16} className="mr-3 text-amber-500" /> interchange Control
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <label className="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border border-slate-100 dark:border-slate-800 cursor-pointer group">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Broadcast Node</p>
+                      <p className="text-[10px] text-slate-500 font-medium mt-1">Receive system-wide directives.</p>
+                    </div>
+                    <div className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.notifs ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`} onClick={() => setFormData({...formData, notifs: !formData.notifs})}>
+                       <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.notifs ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                    </div>
+                  </label>
+                  <label className="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border border-slate-100 dark:border-slate-800 cursor-pointer group">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Calendar Sync</p>
+                      <p className="text-[10px] text-slate-500 font-medium mt-1">Automate consultation hooks.</p>
+                    </div>
+                    <div className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.reminders ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`} onClick={() => setFormData({...formData, reminders: !formData.reminders})}>
+                       <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.reminders ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div className="pt-10 flex justify-end">
+                <button 
+                  onClick={handleSave}
+                  disabled={loading}
+                  className={`flex items-center space-x-3 px-12 py-5 rounded-2xl font-black transition-all shadow-2xl text-[11px] uppercase tracking-widest ${
+                    saved 
+                    ? 'bg-emerald-500 text-white shadow-emerald-500/20' 
+                    : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-slate-900/10'
+                  } disabled:opacity-50 active:scale-95`}
+                >
+                  {loading ? <RefreshCw className="animate-spin" size={16} /> : saved ? <Check size={18} /> : <Save size={18} />}
+                  <span>{saved ? 'Registry Synced' : 'Commit Changes'}</span>
+                </button>
               </div>
             </div>
-          </section>
-
-          <section className="space-y-6">
-            <div className="flex items-center space-x-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-              <Bell className="text-amber-500" size={16} />
-              <h4 className="font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] text-[10px]">Interchange Preferences</h4>
-            </div>
-            <div className="space-y-4">
-              <label className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-slate-200 dark:hover:border-slate-700 transition-all group">
-                <div className="flex-1 pr-4">
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 transition-colors">Broadcast Notifications</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Receive automated institutional updates on resolution status.</p>
-                </div>
-                <div className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.notifs ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`} onClick={() => setFormData({...formData, notifs: !formData.notifs})}>
-                   <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.notifs ? 'translate-x-6' : 'translate-x-0'}`}></div>
-                </div>
-              </label>
-              <label className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-slate-200 dark:hover:border-slate-700 transition-all group">
-                <div className="flex-1 pr-4">
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 transition-colors">Calendar Webhooks</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Coordinate meeting synchronizations via external providers.</p>
-                </div>
-                <div className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.reminders ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`} onClick={() => setFormData({...formData, reminders: !formData.reminders})}>
-                   <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.reminders ? 'translate-x-6' : 'translate-x-0'}`}></div>
-                </div>
-              </label>
-            </div>
-          </section>
-
-          <div className="pt-6 flex justify-end">
-            <button 
-              onClick={handleSave}
-              disabled={loading}
-              className={`flex items-center space-x-2 px-10 py-4 rounded-xl font-bold transition-all shadow-xl dark:shadow-none text-[11px] uppercase tracking-widest ${
-                saved 
-                ? 'bg-emerald-500 text-white shadow-emerald-500/20' 
-                : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-slate-900/10'
-              } disabled:opacity-50 active:scale-[0.98]`}
-            >
-              {loading ? <RefreshCw className="animate-spin" size={16} /> : saved ? <Check size={16} /> : <Save size={16} />}
-              <span>{saved ? 'Registry Updated' : 'Authorize Update'}</span>
-            </button>
           </div>
         </div>
       </div>

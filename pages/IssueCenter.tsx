@@ -1,12 +1,13 @@
+
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Search, ChevronRight, Tag, X, CheckCircle2,
   Clock, AlertCircle, MessageSquare, Sparkles, RefreshCw, Send,
-  User as UserIcon, Shield, Check
+  User as UserIcon, Shield, Check, ListChecks
 } from 'lucide-react';
 import { User, Issue, IssueStatus, IssuePriority, UserRole, Comment, AuditAction } from '../types';
 import { ISSUE_CATEGORIES, INITIAL_ISSUES } from '../constants';
-import { summarizeIssue } from '../lib/gemini';
+import { summarizeIssue, generateResolutionPlan } from '../lib/gemini';
 import { createAuditEntry } from '../lib/audit';
 
 interface IssueCenterProps {
@@ -20,7 +21,9 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'assigned' | 'resolved'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [aiSummary, setAiSummary] = useState<string | null>(null);
+  const [aiRoadmap, setAiRoadmap] = useState<string | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [loadingRoadmap, setLoadingRoadmap] = useState(false);
   const [newComment, setNewComment] = useState('');
   
   const [newIssue, setNewIssue] = useState({
@@ -76,17 +79,25 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
     setNewComment('');
   };
 
-  const fetchAiSummary = async (issue: Issue) => {
+  const fetchAiInsights = async (issue: Issue) => {
     setLoadingSummary(true);
     const summary = await summarizeIssue(issue.title, issue.description);
     setAiSummary(summary);
     setLoadingSummary(false);
   };
 
+  const fetchAiRoadmap = async (issue: Issue) => {
+    setLoadingRoadmap(true);
+    const roadmap = await generateResolutionPlan(issue.title, issue.description);
+    setAiRoadmap(roadmap);
+    setLoadingRoadmap(false);
+  };
+
   useEffect(() => {
     if (selectedIssue) {
       setAiSummary(null);
-      fetchAiSummary(selectedIssue);
+      setAiRoadmap(null);
+      fetchAiInsights(selectedIssue);
     }
   }, [selectedIssue]);
 
@@ -269,14 +280,48 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
             </div>
 
             <div className="flex-1 overflow-y-auto p-8 space-y-10 pb-32">
-              <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-900/30 p-6 rounded-2xl">
-                <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 mb-3">
-                  <Sparkles size={16} />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Logic Insight</span>
+              <div className="space-y-4">
+                <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-900/30 p-6 rounded-2xl">
+                  <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 mb-3">
+                    <Sparkles size={16} />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Logic Insight</span>
+                  </div>
+                  <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300 leading-relaxed italic">
+                    {loadingSummary ? 'Parsing node metadata...' : aiSummary}
+                  </p>
                 </div>
-                <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300 leading-relaxed italic">
-                  {loadingSummary ? 'Parsing node metadata...' : aiSummary}
-                </p>
+
+                {/* AI Resolution Roadmap Integration */}
+                {user.role !== UserRole.STUDENT && (
+                  <div className="bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/20 p-6 rounded-2xl group">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center space-x-2 text-emerald-600 dark:text-emerald-400">
+                        <ListChecks size={16} />
+                        <span className="text-[10px] font-bold uppercase tracking-widest">Resolution Roadmap</span>
+                      </div>
+                      {!aiRoadmap && !loadingRoadmap && (
+                        <button 
+                          onClick={() => fetchAiRoadmap(selectedIssue)}
+                          className="text-[8px] font-bold uppercase tracking-widest bg-emerald-600 text-white px-2 py-1 rounded-md transition-all active:scale-95"
+                        >
+                          Generate Plan
+                        </button>
+                      )}
+                    </div>
+                    {loadingRoadmap ? (
+                      <div className="flex items-center space-x-2 py-2">
+                        <RefreshCw size={12} className="animate-spin text-emerald-500" />
+                        <span className="text-[10px] font-bold text-emerald-500 uppercase">Calculating Strategy...</span>
+                      </div>
+                    ) : aiRoadmap ? (
+                      <div className="text-[11px] font-medium text-emerald-800 dark:text-emerald-300 whitespace-pre-line leading-relaxed">
+                        {aiRoadmap}
+                      </div>
+                    ) : (
+                      <p className="text-[10px] font-bold text-slate-400 uppercase italic">Institutional resolution planning available.</p>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>

@@ -23,7 +23,6 @@ export const askPortalAI = async (query: string, userContext: any) => {
 
   try {
     const ai = getAi();
-    // Use gemini-3-flash-preview for basic text and Q&A tasks
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: query,
@@ -32,7 +31,6 @@ export const askPortalAI = async (query: string, userContext: any) => {
         temperature: 0.7 
       }
     });
-    // Use the .text property directly as it is a getter
     return response.text || "Portal AI is currently synchronizing with the registry.";
   } catch (error) {
     console.error("Portal AI Error:", error);
@@ -50,7 +48,6 @@ export const analyzeInstitutionalHealth = async (issues: any[]) => {
 
   try {
     const ai = getAi();
-    // Complex text reasoning tasks use gemini-3-pro-preview
     const response = await ai.models.generateContent({
       model: 'gemini-3-pro-preview',
       contents: prompt,
@@ -98,6 +95,24 @@ export const summarizeIssue = async (title: string, description: string) => {
   } catch (error) {
     console.error("Summarization Error:", error);
     return "Summary unavailable.";
+  }
+};
+
+/**
+ * Strategic Resolution Roadmap Generator
+ */
+export const generateResolutionPlan = async (title: string, description: string) => {
+  const prompt = `Generate a 3-step professional resolution plan for this institutional issue: ${title}. ${description}. Focus on institutional policy and efficiency.`;
+  try {
+    const ai = getAi();
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: prompt,
+    });
+    return response.text || "1. Verification of records\n2. Faculty Review\n3. Final Resolution";
+  } catch (error) {
+    console.error("Resolution Planning Error:", error);
+    return "Resolution plan generation node timeout.";
   }
 };
 
