@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
@@ -7,39 +8,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
       (function() {
-        const theme = localStorage.getItem('intel_faculty_theme') || 'light';
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
+        try {
+          const theme = localStorage.getItem('intel_faculty_theme') || 'light';
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          console.error('Theme initialization failed', e);
         }
       })();
     </script>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-        * {
-            transition: background-color 0.25s ease-out, border-color 0.2s ease-out, opacity 0.2s ease;
-        }
-        .dark ::-webkit-scrollbar {
-          width: 10px;
-        }
-        .dark ::-webkit-scrollbar-track {
-          background: #020617;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-          background: #1e293b;
-          border-radius: 5px;
-          border: 2px solid #020617;
-        }
-        .dark ::-webkit-scrollbar-thumb:hover {
-          background: #334155;
-        }
-    </style>
 <script type="importmap">
 {
   "imports": {
@@ -54,7 +34,7 @@
 }
 </script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-full">
+<body class="h-full">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
 </body>
