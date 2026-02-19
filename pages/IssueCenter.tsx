@@ -1,13 +1,12 @@
-
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Search, ChevronRight, Tag, X, CheckCircle2,
   Clock, AlertCircle, MessageSquare, Sparkles, RefreshCw, Send,
-  User as UserIcon, Shield, Check, ListChecks
+  User as UserIcon, Shield, Check, ListChecks, Zap, BrainCircuit
 } from 'lucide-react';
 import { User, Issue, IssueStatus, IssuePriority, UserRole, Comment, AuditAction } from '../types';
 import { ISSUE_CATEGORIES, INITIAL_ISSUES } from '../constants';
-import { summarizeIssue, generateResolutionPlan } from '../lib/gemini';
+import { summarizeIssue, generateResolutionPlan, analyzeIssuePriority } from '../lib/gemini';
 import { createAuditEntry } from '../lib/audit';
 
 interface IssueCenterProps {
@@ -24,12 +23,12 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
   const [aiRoadmap, setAiRoadmap] = useState<string | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [loadingRoadmap, setLoadingRoadmap] = useState(false);
+  const [isAnalyzingPriority, setIsAnalyzingPriority] = useState(false);
   const [newComment, setNewComment] = useState('');
   
   const [newIssue, setNewIssue] = useState({
     title: '',
     category: ISSUE_CATEGORIES[0],
-    priority: IssuePriority.MEDIUM,
     description: ''
   });
 
@@ -101,26 +100,36 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
     }
   }, [selectedIssue]);
 
-  const handleCreateIssue = (e: React.FormEvent) => {
+  const handleCreateIssue = async (e: React.FormEvent) => {
     e.preventDefault();
-    const issue: Issue = {
-      id: Math.random().toString(36).substr(2, 9),
-      studentId: user.id,
-      studentName: user.name,
-      title: newIssue.title,
-      description: newIssue.description,
-      category: newIssue.category,
-      priority: newIssue.priority,
-      status: IssueStatus.SUBMITTED,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      comments: []
-    };
-    saveIssues([issue, ...issues]);
-    createAuditEntry(user, AuditAction.ISSUE_CREATED, `Provisioned new resolution request node.`, { id: issue.id, name: issue.title });
+    setIsAnalyzingPriority(true);
     
-    setShowNewIssueModal(false);
-    setNewIssue({ title: '', category: ISSUE_CATEGORIES[0], priority: IssuePriority.MEDIUM, description: '' });
+    try {
+      // Intelligent Priority Assignment
+      const aiPriority = await analyzeIssuePriority(newIssue.title, newIssue.description);
+      
+      const issue: Issue = {
+        id: Math.random().toString(36).substr(2, 9),
+        studentId: user.id,
+        studentName: user.name,
+        title: newIssue.title,
+        description: newIssue.description,
+        category: newIssue.category,
+        priority: aiPriority,
+        status: IssueStatus.SUBMITTED,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        comments: []
+      };
+      
+      saveIssues([issue, ...issues]);
+      createAuditEntry(user, AuditAction.ISSUE_CREATED, `Provisioned resolution request node with AI priority: ${aiPriority}`, { id: issue.id, name: issue.title });
+      
+      setShowNewIssueModal(false);
+      setNewIssue({ title: '', category: ISSUE_CATEGORIES[0], description: '' });
+    } finally {
+      setIsAnalyzingPriority(false);
+    }
   };
 
   const handleUpdateStatus = (issueId: string, newStatus: IssueStatus) => {
@@ -213,7 +222,7 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
                   <th className="px-8 py-4">Reference</th>
                   <th className="px-8 py-4">Context Node</th>
                   <th className="px-8 py-4">Requester</th>
-                  <th className="px-8 py-4">Priority</th>
+                  <th className="px-8 py-4 text-center">Urgency (AI Assessed)</th>
                   <th className="px-8 py-4">Status</th>
                   <th className="px-8 py-4"></th>
                 </tr>
@@ -236,12 +245,18 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
                         <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{issue.studentName}</span>
                       </div>
                     </td>
-                    <td className="px-8 py-6">
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded border ${
-                        issue.priority === 'CRITICAL' ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-600 border-rose-100 dark:border-rose-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
-                      }`}>
-                        {issue.priority}
-                      </span>
+                    <td className="px-8 py-6 text-center">
+                      <div className="flex items-center justify-center space-x-2">
+                        <span className={`text-[9px] font-black px-2.5 py-1 rounded-lg border ${
+                          issue.priority === 'CRITICAL' ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-600 border-rose-100 dark:border-rose-900' : 
+                          issue.priority === 'HIGH' ? 'bg-orange-50 dark:bg-orange-950/30 text-orange-600 border-orange-100 dark:border-orange-900' :
+                          issue.priority === 'MEDIUM' ? 'bg-blue-50 dark:bg-blue-950/30 text-blue-600 border-blue-100 dark:border-blue-900' :
+                          'bg-slate-50 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                        }`}>
+                          {issue.priority}
+                        </span>
+                        <BrainCircuit size={12} className="text-indigo-400 opacity-60" />
+                      </div>
                     </td>
                     <td className="px-8 py-6">
                       <span className={`text-[10px] font-bold uppercase ${
@@ -291,7 +306,19 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
                   </p>
                 </div>
 
-                {/* AI Resolution Roadmap Integration */}
+                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <BrainCircuit size={20} className="text-indigo-500" />
+                    <div>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Automated Priority</p>
+                      <p className="text-sm font-black text-slate-800 dark:text-white mt-1">{selectedIssue.priority}</p>
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg">
+                    <span className="text-[9px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">AI Classified</span>
+                  </div>
+                </div>
+
                 {user.role !== UserRole.STUDENT && (
                   <div className="bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/20 p-6 rounded-2xl group">
                     <div className="flex items-center justify-between mb-3">
@@ -407,6 +434,19 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm animate-in fade-in" onClick={() => setShowNewIssueModal(false)}></div>
           <div className="relative bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 border border-slate-200 dark:border-slate-800">
+            {isAnalyzingPriority && (
+              <div className="absolute inset-0 z-[110] bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center space-y-6">
+                 <div className="relative">
+                    <RefreshCw size={48} className="animate-spin text-indigo-600" />
+                    <BrainCircuit size={24} className="absolute inset-0 m-auto text-indigo-600" />
+                 </div>
+                 <div className="text-center">
+                    <p className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">Portal AI Classifying Node</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Analyzing Urgency & Institutional Impact...</p>
+                 </div>
+              </div>
+            )}
+            
             <div className="p-8 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight uppercase tracking-widest">Provision Request</h3>
               <button onClick={() => setShowNewIssueModal(false)} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors">
@@ -415,7 +455,7 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
             </div>
             
             <form onSubmit={handleCreateIssue} className="p-8 space-y-6">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-6">
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Category</label>
                   <select 
@@ -426,39 +466,46 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
                     {ISSUE_CATEGORIES.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                   </select>
                 </div>
+
+                <div className="p-4 bg-indigo-50/50 dark:bg-indigo-900/20 rounded-2xl border border-indigo-100 dark:border-indigo-900/20 flex items-center space-x-3">
+                   <div className="p-2 bg-indigo-600 text-white rounded-lg">
+                      <Zap size={14} />
+                   </div>
+                   <div>
+                      <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Smart Priority Analysis</p>
+                      <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Urgency will be automatically assigned via institutional reasoning.</p>
+                   </div>
+                </div>
+
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Urgency</label>
-                  <select 
-                    value={newIssue.priority}
-                    onChange={(e) => setNewIssue({...newIssue, priority: e.target.value as IssuePriority})}
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Title</label>
+                  <input 
+                    type="text" required
+                    value={newIssue.title}
+                    onChange={(e) => setNewIssue({...newIssue, title: e.target.value})}
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm dark:text-white outline-none focus:ring-4 focus:ring-slate-900/5 transition-all" 
+                    placeholder="Summarize context..."
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Full Statement</label>
+                  <textarea 
+                    rows={4} required
+                    value={newIssue.description}
+                    onChange={(e) => setNewIssue({...newIssue, description: e.target.value})}
                     className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm dark:text-white outline-none focus:ring-4 focus:ring-slate-900/5 transition-all"
-                  >
-                    {Object.values(IssuePriority).map(p => <option key={p} value={p}>{p}</option>)}
-                  </select>
+                    placeholder="Provide all metadata relevant to this request..."
+                  ></textarea>
                 </div>
               </div>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Title</label>
-                <input 
-                  type="text" required
-                  value={newIssue.title}
-                  onChange={(e) => setNewIssue({...newIssue, title: e.target.value})}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm dark:text-white outline-none focus:ring-4 focus:ring-slate-900/5 transition-all" 
-                  placeholder="Summarize context..."
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Full Statement</label>
-                <textarea 
-                  rows={4} required
-                  value={newIssue.description}
-                  onChange={(e) => setNewIssue({...newIssue, description: e.target.value})}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm dark:text-white outline-none focus:ring-4 focus:ring-slate-900/5 transition-all"
-                  placeholder="Provide all metadata relevant to this request..."
-                ></textarea>
-              </div>
 
-              <button type="submit" className="w-full py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-xl shadow-sm transition-all active:scale-[0.98] text-[11px] uppercase tracking-widest">Finalize Submission</button>
+              <button 
+                type="submit" 
+                disabled={isAnalyzingPriority}
+                className="w-full py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-xl shadow-sm transition-all active:scale-[0.98] text-[11px] uppercase tracking-widest flex items-center justify-center space-x-2"
+              >
+                <span>Authorize & Classified Submission</span>
+              </button>
             </form>
           </div>
         </div>

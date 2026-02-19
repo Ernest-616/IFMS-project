@@ -1,5 +1,5 @@
-
 import { GoogleGenAI, Type } from "@google/genai";
+import { IssuePriority } from "../types";
 
 /**
  * Creates a GoogleGenAI instance by strictly following initialization guidelines.
@@ -35,6 +35,42 @@ export const askPortalAI = async (query: string, userContext: any) => {
   } catch (error) {
     console.error("Portal AI Error:", error);
     return "Node connection interrupted. Please verify institutional clearance.";
+  }
+};
+
+/**
+ * AI-Driven Priority Analysis
+ * Analyzes issue context to determine urgency and impact.
+ */
+export const analyzeIssuePriority = async (title: string, description: string): Promise<IssuePriority> => {
+  const prompt = `Analyze the following academic/institutional issue and determine its priority level based on institutional impact and urgency.
+    Return ONLY one of these four words: LOW, MEDIUM, HIGH, CRITICAL.
+    
+    CRITICAL: Severe threats to graduation, student safety, or core system failures.
+    HIGH: Significant impact on grades, registration deadlines, or well-being requiring urgent faculty intervention.
+    MEDIUM: Standard administrative queries, non-urgent grading discussions, or course information requests.
+    LOW: General feedback, minor portal suggestions, or non-time-sensitive information requests.
+    
+    Title: ${title}
+    Description: ${description}`;
+
+  try {
+    const ai = getAi();
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: prompt,
+      config: {
+        temperature: 0.1, // Lower temperature for more consistent classification
+      }
+    });
+    const text = response.text?.toUpperCase().trim() || 'MEDIUM';
+    if (['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].includes(text)) {
+      return text as IssuePriority;
+    }
+    return IssuePriority.MEDIUM;
+  } catch (error) {
+    console.error("Priority Analysis Error:", error);
+    return IssuePriority.MEDIUM;
   }
 };
 
