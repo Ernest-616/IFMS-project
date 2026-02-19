@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 // Changed from react-router-dom to react-router for unified package compatibility
 import { Outlet, Link, useLocation, useNavigate } from 'react-router';
@@ -6,7 +5,7 @@ import {
   LayoutDashboard, MessageSquare, Calendar, Users, 
   Settings as SettingsIcon, LogOut, Bell, Menu, X,
   ShieldCheck, Lock, ShieldAlert, Sun, Moon, Search,
-  Database
+  Database, Eye
 } from 'lucide-react';
 import { User, UserRole } from '../types';
 
@@ -39,6 +38,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ user, onLogout }) => 
     { label: 'Digital Vault', path: '/vault', icon: Database, requiredRoles: Object.values(UserRole) },
     { label: 'Schedule', path: '/appointments', icon: Calendar, requiredRoles: Object.values(UserRole) },
     { label: 'Directory', path: '/users', icon: Users, requiredRoles: [UserRole.ADMIN, UserRole.DEAN] },
+    { label: 'Audit Trail', path: '/audit', icon: Eye, requiredRoles: [UserRole.ADMIN] },
     { label: 'Settings', path: '/settings', icon: SettingsIcon, requiredRoles: Object.values(UserRole) },
   ], []);
 

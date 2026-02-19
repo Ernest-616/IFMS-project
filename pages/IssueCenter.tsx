@@ -1,13 +1,13 @@
-
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Search, ChevronRight, Tag, X, CheckCircle2,
   Clock, AlertCircle, MessageSquare, Sparkles, RefreshCw, Send,
   User as UserIcon, Shield, Check
 } from 'lucide-react';
-import { User, Issue, IssueStatus, IssuePriority, UserRole, Comment } from '../types';
+import { User, Issue, IssueStatus, IssuePriority, UserRole, Comment, AuditAction } from '../types';
 import { ISSUE_CATEGORIES, INITIAL_ISSUES } from '../constants';
 import { summarizeIssue } from '../lib/gemini';
+import { createAuditEntry } from '../lib/audit';
 
 interface IssueCenterProps {
   user: User;
@@ -70,6 +70,8 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
     });
 
     saveIssues(updated);
+    createAuditEntry(user, AuditAction.ISSUE_COMMENTED, `Added official commentary to resolution node.`, { id: selectedIssue.id, name: selectedIssue.title });
+    
     setSelectedIssue(updated.find(i => i.id === selectedIssue.id) || null);
     setNewComment('');
   };
@@ -104,6 +106,8 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
       comments: []
     };
     saveIssues([issue, ...issues]);
+    createAuditEntry(user, AuditAction.ISSUE_CREATED, `Provisioned new resolution request node.`, { id: issue.id, name: issue.title });
+    
     setShowNewIssueModal(false);
     setNewIssue({ title: '', category: ISSUE_CATEGORIES[0], priority: IssuePriority.MEDIUM, description: '' });
   };
@@ -121,6 +125,12 @@ const IssueCenter: React.FC<IssueCenterProps> = ({ user }) => {
       }
       return i;
     });
+    
+    const issueObj = issues.find(i => i.id === issueId);
+    if (issueObj) {
+      createAuditEntry(user, AuditAction.ISSUE_UPDATED, `Transitioned resolution node status to ${newStatus}.`, { id: issueId, name: issueObj.title });
+    }
+    
     saveIssues(updated);
     if (selectedIssue?.id === issueId) {
       setSelectedIssue(updated.find(i => i.id === issueId) || null);

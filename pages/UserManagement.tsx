@@ -1,13 +1,13 @@
-
 import React, { useState, useEffect } from 'react';
 import { 
   UserPlus, Search, Mail, Shield, Building, 
   Trash2, Edit2, X, Lock, Key, RefreshCw, 
   Check, ChevronRight, User as UserIcon, AlertCircle
 } from 'lucide-react';
-import { User, UserRole } from '../types';
+import { User, UserRole, AuditAction } from '../types';
 import { MOCK_USERS, DEPARTMENTS } from '../constants';
-import { hashPassword } from '../lib/auth';
+import { hashPassword, validateSession } from '../lib/auth';
+import { createAuditEntry } from '../lib/audit';
 
 const UserManagement: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -15,6 +15,7 @@ const UserManagement: React.FC = () => {
   const [showModal, setShowModal] = useState<'add' | 'edit' | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [processing, setProcessing] = useState(false);
+  const [currentUser] = useState<User | null>(() => validateSession());
   
   const [userForm, setUserForm] = useState({
     name: '',
@@ -69,6 +70,14 @@ const UserManagement: React.FC = () => {
 
     setTimeout(() => {
       saveUsers([...users, user]);
+      if (currentUser) {
+        createAuditEntry(
+          currentUser, 
+          AuditAction.USER_PROVISIONED, 
+          `Administratively provisioned new identity node.`, 
+          { id: user.id, name: user.name }
+        );
+      }
       setProcessing(false);
       resetForm();
     }, 800);
@@ -81,7 +90,7 @@ const UserManagement: React.FC = () => {
       email: user.email,
       role: user.role,
       department: user.department,
-      password: '' // Don't show password for existing users
+      password: '' 
     });
     setShowModal('edit');
   };
@@ -112,8 +121,19 @@ const UserManagement: React.FC = () => {
   };
 
   const handleDeleteUser = (id: string) => {
+    const userToDelete = users.find(u => u.id === id);
+    if (!userToDelete) return;
+
     if (window.confirm('Terminate institutional access for this identity node?')) {
       saveUsers(users.filter(u => u.id !== id));
+      if (currentUser) {
+        createAuditEntry(
+          currentUser, 
+          AuditAction.USER_DELETED, 
+          'Administratively terminated identity node access.', 
+          { id: userToDelete.id, name: userToDelete.name }
+        );
+      }
     }
   };
 

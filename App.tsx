@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 // Changed from react-router-dom to react-router for unified package compatibility
 import { HashRouter, Routes, Route, Navigate } from 'react-router';
@@ -8,6 +7,7 @@ import Overview from './pages/Overview';
 import IssueCenter from './pages/IssueCenter';
 import Appointments from './pages/Appointments';
 import UserManagement from './pages/UserManagement';
+import AuditTrail from './pages/AuditTrail';
 import Settings from './pages/Settings';
 import DocumentVault from './pages/DocumentVault';
 import PortalAI from './components/PortalAI';
@@ -15,7 +15,7 @@ import { User, UserRole } from './types';
 import { validateSession, terminateSession } from './lib/auth';
 import { MOCK_USERS } from './constants';
 
-const SYSTEM_VERSION = '2.6.0'; // Updated for AI-Signup integration
+const SYSTEM_VERSION = '2.7.0'; // Updated for Audit System integration
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -96,6 +96,14 @@ const App: React.FC = () => {
             element={
               [UserRole.ADMIN, UserRole.DEAN].includes(user?.role!) 
                 ? <UserManagement /> 
+                : <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="audit" 
+            element={
+              user?.role === UserRole.ADMIN
+                ? <AuditTrail /> 
                 : <Navigate to="/" replace />
             } 
           />

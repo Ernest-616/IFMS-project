@@ -22,6 +22,19 @@ export enum IssuePriority {
   CRITICAL = 'CRITICAL'
 }
 
+export enum AuditAction {
+  LOGIN = 'LOGIN',
+  LOGOUT = 'LOGOUT',
+  USER_PROVISIONED = 'USER_PROVISIONED',
+  USER_DELETED = 'USER_DELETED',
+  ISSUE_CREATED = 'ISSUE_CREATED',
+  ISSUE_UPDATED = 'ISSUE_UPDATED',
+  ISSUE_COMMENTED = 'ISSUE_COMMENTED',
+  NOTICE_BROADCAST = 'NOTICE_BROADCAST',
+  APPOINTMENT_BOOKED = 'APPOINTMENT_BOOKED',
+  VAULT_ACCESS = 'VAULT_ACCESS'
+}
+
 export interface User {
   id: string;
   name: string;
@@ -89,4 +102,16 @@ export interface AcademicDocument {
   ownerId: string;
   size: string;
   summary?: string;
+}
+
+export interface AuditLog {
+  id: string;
+  timestamp: string;
+  userId: string;
+  userName: string;
+  action: AuditAction;
+  targetId?: string;
+  targetName?: string;
+  description: string;
+  metadata?: any;
 }
